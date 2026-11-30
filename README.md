@@ -17,6 +17,12 @@ Genome, Tracks, Session, and BLAT start folded. Save image is always visible in 
 
 Genomes and track catalogues come from the same official registries used by [IGV-Web](https://igv.org/app/), through their IGV-team GitHub mirrors. Catalogue availability and BLAT results depend on their upstream services. The site uses the existing igv.js 3.8.10 API for genome loading, sessions, images, and BLAT.
 
+## ENCODE S3 tracks
+
+ENCODE catalogue selections and pasted ENCODE download URLs resolve to `encode-public.s3.amazonaws.com` before IGV loads them. The lookup uses ENCODE's `cloud_metadata.url`, matching `encode_track_spec()` in the paired pegRNA manual app. Lookup files are bundled with this static site; the browser reads track data directly from S3. Track names, colours, and settings are preserved, and saved sessions record the S3 URLs.
+
+The catalogue revision is pinned alongside the lookup. Run `python3 scripts/update_encode_s3.py` to rebuild `docs/encode-s3/` from ENCODE metadata. The manifest records coverage and provenance.
+
 ## Hi-C contact maps
 
 `.hic` tracks open as a 45° triangular heatmap. Load a local file, a track URL, or a selection from **ENCODE Hi-C**. Hi-C tracks always use triangles, including tracks loaded from older sessions that specify an arc display. Saved sessions record `hicDisplay: "triangle"`.

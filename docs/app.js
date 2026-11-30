@@ -1,3 +1,4 @@
+import {resolveEncodeTrack} from './encode-urls.mjs?v=1';
 import igv from 'https://cdn.jsdelivr.net/npm/igv@3.8.10/dist/igv.esm.min.js';
 import {installHicTriangle} from './hic-triangle.mjs?v=bin-cache-1';
 import {initializeLocalTracks} from './local-tracks.js';
@@ -112,7 +113,7 @@ function populateTrackSources() {
   if (['GRCh38','GRCh39','hg19','mm9','mm10','hs1','T2T-CHM13','ce10','ce11','dm3','dm6'].includes(canonical)) {
     for (const [label, type] of [['ENCODE Signals · ChIP','signals.chip'],['ENCODE Signals · Other','signals.other'],['ENCODE Other','other'],['ENCODE Hi-C','hic']]) {
       if (type === 'hic' && !id.startsWith('hg') && !id.startsWith('mm')) continue;
-      sourceButton(label, {encode:`https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/encode/${canonical}.${type}.txt`}, id);
+      sourceButton(label, {encode:`https://raw.githubusercontent.com/igvteam/igv-data/790d5262e517133c03a152fdd7548b701290a947/data/encode/${canonical}.${type}.txt`}, id);
     }
   }
   const genomeHubs = [...(browser.genome.getHubURLs?.() || []), ...(genomes.find(genome => genome.id === id)?.hubs || [])];
@@ -196,12 +197,12 @@ action('save-png', savePNG);
 action('save-svg', () => {browser.saveSVGtoFile(imageFilename('svg')); message('SVG image saved.');});
 action('blat', async () => {const sequence=dnaSequence($('blat-sequence').value); message('Running BLAT…'); const before=browser.findTracks(track=>track.type==='blat').length; await browser.blat(sequence); const after=browser.findTracks(track=>track.type==='blat').length; message(after>before?'BLAT results loaded.':'BLAT search finished. Check IGV for its result or service error.');});
 action('track-files', async () => {const files=[...$('track-files').files]; if(files.length){await browser.loadTrackList(localFileConfigs(files));message('Local tracks loaded.');$('track-files').value='';}}, 'change');
-action('load-track-url', async () => {const url=new URL($('track-url').value.trim());if(!['http:','https:'].includes(url.protocol))throw new Error('Enter an HTTP(S) track URL.'); const config={url:url.href}; if($('track-index').value.trim())config.indexURL=new URL($('track-index').value.trim()).href; await browser.loadTrack(config);message('Track loaded.');});
+action('load-track-url', async () => {const url=new URL($('track-url').value.trim());if(!['http:','https:'].includes(url.protocol))throw new Error('Enter an HTTP(S) track URL.'); const config={url:url.href}; if($('track-index').value.trim())config.indexURL=new URL($('track-index').value.trim()).href; await browser.loadTrack(await resolveEncodeTrack(config));message('Track loaded.');});
 $('track-search').addEventListener('input',filterTracks);
 $('track-results').addEventListener('change',()=>{for(const item of $('track-results').options){if(item.selected)selected.add(Number(item.value));else selected.delete(Number(item.value));}});
 $('previous-tracks').addEventListener('click',()=>{page--;renderTracks();});
 $('next-tracks').addEventListener('click',()=>{page++;renderTracks();});
-action('load-selected-tracks',async()=>{const configs=[...selected].map(index=>catalogue[index].config);if(!configs.length)throw new Error('Select at least one track.');message(`Loading ${configs.length} track(s)…`);const tracks=await browser.loadTrackList(configs); message(`Loaded ${tracks.filter(Boolean).length} of ${configs.length} selected track(s).`);});
+action('load-selected-tracks',async()=>{const configs=[...selected].map(index=>catalogue[index].config);if(!configs.length)throw new Error('Select at least one track.');message(`Loading ${configs.length} track(s)…`);const tracks=await browser.loadTrackList(await Promise.all(configs.map(config=>resolveEncodeTrack(config)))); message(`Loaded ${tracks.filter(Boolean).length} of ${configs.length} selected track(s).`);});
 action('scale-auto', async () => { await scaleSelectedTracks(browser); scaling.sync(); message(''); });
 action('scale-apply', async () => { const range=scaling.range(), count=await scaleSelectedTracks(browser,range); scaling.sync(); message(`Shared range ${range.min} to ${range.max} applied to ${count} signal track(s).`); });
 run(start);

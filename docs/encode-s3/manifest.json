@@ -1,0 +1,8 @@
+{
+  "catalogueTracks": 357905,
+  "mappedTracks": 357905,
+  "missing": [],
+  "generated": "2026-11-30",
+  "catalogueRevision": "790d5262e517133c03a152fdd7548b701290a947",
+  "source": "ENCODE file cloud_metadata.url; official igvteam/igv-data catalogues"
+}
