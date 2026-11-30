@@ -5,6 +5,7 @@ import {installGroupScaling, scaleSelectedTracks} from './group-scaling.mjs?v=se
 import {installE2GHighlighting} from './e2g-highlighting.mjs?v=direction-hint-1';
 import {installAnnotationSeamFix} from './annotation-seams.mjs';
 import {installRegionZoom} from './region-zoom.mjs?v=roi-left-1';
+import {installTrackNavigation} from './track-navigation.mjs?v=1';
 import {installWheelZoom} from './wheel-zoom.mjs';
 import {imageBasename, dnaSequence, parseTable, canonicalGenome, encodeTrack, flattenGroups, localFileConfigs} from './widget-utils.mjs';
 
@@ -170,6 +171,7 @@ async function start() {
   installAnnotationSeamFix(browser);
   installE2GHighlighting(browser);
   installHicTriangle(browser, {row:$('hic-info-row'), onError:error=>message(error.message || String(error))});
+  installTrackNavigation(browser, error => message(error.message || String(error)));
   installRegionZoom(browser, error => message(error.message || String(error)));
   scaling = installGroupScaling(browser, {row:$('scale-section'), count:$('scale-count'), auto:$('scale-auto'), apply:$('scale-apply'), clear:$('scale-clear'), close:$('scale-close'), min:$('scale-min'), max:$('scale-max')});
   const resources = await Promise.allSettled([json(upstream+'resources/tracks/trackRegistry.json'),json('sessions.json')]);

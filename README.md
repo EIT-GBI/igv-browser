@@ -25,6 +25,10 @@ Recent normalized matrix windows are cached per track (up to three windows and 2
 
 The heatmap reads all positive contacts at the selected resolution, including the diagonal. Bin resolution follows genomic zoom, targeting four screen pixels per bin; each track label shows the active bin size. The track settings menu offers **Bin size → Automatic (zoom)** and every bin size stored in the file. A manual bin size stays fixed during zoom and is saved as `hicBinSize` in session JSON. White-to-red intensity uses a linear scale saturated at the 95th percentile of rendered contacts. IGV's track normalization options remain available, and PNG/SVG export includes the heatmap. The view displays contacts within each locus; track height limits the visible genomic separation.
 
+## Region navigation
+
+The genomic ruler stays at the top while scrolling through tracks. Drag on the ruler to zoom. Shift-drag across any track to zoom into the selected interval. Shift-drag on the ruler creates an ROI. Press Escape while dragging to cancel.
+
 ## HAP-1 ENCODE-rE2G highlighting
 
 For the HAP-1_ENCSR895KTN ENCODE-rE2G Elements and E2G Predictions tracks, click an element to highlight it in red, with incoming prediction links in red and outgoing links in orange. Other elements and links fade to very light grey. Hover over the prediction track or its label to see the incoming/red and outgoing/orange key. The prediction track defaults to **Proportional – One End in View**; an arc type saved explicitly in a session is retained. Links are highlighted when either BEDPE endpoint overlaps the selected element, including incoming target links and outgoing enhancer links. Click the selected element again, or an empty part of the Elements track, to restore all colours. Element clicks control highlighting; track-label clicks show metadata.
